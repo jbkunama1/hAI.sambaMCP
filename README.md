@@ -64,12 +64,12 @@ Pfade sind immer relativ zum Share-Root, Trenner `/`.
 |---|---|---|---|
 | `SAMBA_MCP_API_KEY` | ✅ | – | Bearer-Token für `/mcp` (`openssl rand -hex 32`) |
 | `SAMBA_ADMIN_PASSWORD` | ✅ | – | Passwort der Admin-Seite |
-| `SAMBA_MCP_PORT` | – | `8030` | MCP-Port |
-| `SAMBA_ADMIN_PORT` | – | `8031` | Admin-Port |
+| `SAMBA_MCP_PORT` | – | `8040` | MCP-Port |
+| `SAMBA_ADMIN_PORT` | – | `8041` | Admin-Port |
 | `SAMBA_MAX_READ_BYTES` | – | `5242880` | Max. Bytes pro `samba_read` |
 
 3. Deploy – die Aliase liegen auf dem Host unter `/opt/samba-mcp/data`.
-4. `http://<host>:8031` öffnen, einloggen, Aliase anlegen, **Test** klicken. ✅
+4. `http://<host>:8041` öffnen, einloggen, Aliase anlegen, **Test** klicken. ✅
 
 > 💡 Voraussetzung: Das Docker-Netz `highfishNetwork` existiert (`docker network create highfishNetwork`) und der Host erreicht die Samba-Server auf Port 445.
 
@@ -80,7 +80,7 @@ Pfade sind immer relativ zum Share-Root, Trenner `/`.
   "mcpServers": {
     "samba": {
       "type": "http",
-      "url": "http://<ssh10-ip>:8030/mcp",
+      "url": "http://<ssh10-ip>:8040/mcp",
       "headers": { "Authorization": "Bearer <SAMBA_MCP_API_KEY>" }
     }
   }
@@ -94,7 +94,7 @@ Pfade sind immer relativ zum Share-Root, Trenner `/`.
   "mcp": {
     "samba": {
       "type": "http",
-      "url": "http://<ssh10-ip>:8030/mcp",
+      "url": "http://<ssh10-ip>:8040/mcp",
       "headers": { "Authorization": "Bearer <SAMBA_MCP_API_KEY>" }
     }
   }
@@ -111,7 +111,7 @@ Pfade sind immer relativ zum Share-Root, Trenner `/`.
 | `alias … is readonly` | Alias auf „Lesen + Schreiben“ stellen |
 | Admin-Seite 503 | `SAMBA_ADMIN_PASSWORD` fehlt |
 
-`GET /health` auf Port 8030 und 8031 ist ohne Auth erreichbar (Docker-Healthcheck).
+`GET /health` auf Port 8040 und 8041 ist ohne Auth erreichbar (Docker-Healthcheck).
 
 ## 🔒 Sicherheit
 

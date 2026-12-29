@@ -8,14 +8,14 @@ services:
     networks:
       - highfishNetwork
     ports:
-      - "8030:8030"   # MCP (streamable HTTP) -> /mcp
-      - "8031:8031"   # Admin-Webseite (Alias-Verwaltung)
+      - "8040:8040"   # MCP (streamable HTTP) -> /mcp
+      - "8041:8041"   # Admin-Webseite (Alias-Verwaltung)
     volumes:
       # Alias-Datei (enthält Samba-Passwörter!) bleibt bei Updates erhalten
       - /opt/samba-mcp/data:/usr/src/app/data
     environment:
-      SAMBA_MCP_PORT: "${SAMBA_MCP_PORT:-8030}"
-      SAMBA_ADMIN_PORT: "${SAMBA_ADMIN_PORT:-8031}"
+      SAMBA_MCP_PORT: "${SAMBA_MCP_PORT:-8040}"
+      SAMBA_ADMIN_PORT: "${SAMBA_ADMIN_PORT:-8041}"
       # Pflicht: Passwort der Admin-Seite
       SAMBA_ADMIN_PASSWORD: "${SAMBA_ADMIN_PASSWORD:?SAMBA_ADMIN_PASSWORD fehlt}"
       # Pflicht: Bearer-Token fuer /mcp, z. B. openssl rand -hex 32

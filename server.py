@@ -1,9 +1,9 @@
 '''hAI.sambaMCP - MCP server to work with many SMB/CIFS (Samba) shares via aliases.
 
-- MCP (streamable-http) on SAMBA_MCP_PORT (default 8030), endpoint /mcp,
+- MCP (streamable-http) on SAMBA_MCP_PORT (default 8040), endpoint /mcp,
   protected by Bearer token SAMBA_MCP_API_KEY (required).
 - GET /health on the MCP port (no auth).
-- Admin web page on SAMBA_ADMIN_PORT (default 8031) that edits aliases in a JSON file.
+- Admin web page on SAMBA_ADMIN_PORT (default 8041) that edits aliases in a JSON file.
 - Alias = friendly name -> {server, share, username, password, domain, port, readonly}.
 '''
 
@@ -38,8 +38,8 @@ log = logging.getLogger('samba-mcp')
 MAX_ALIASES = 30
 NAME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$')
 
-MCP_PORT = int(os.getenv('SAMBA_MCP_PORT', '8030'))
-ADMIN_PORT = int(os.getenv('SAMBA_ADMIN_PORT', '8031'))
+MCP_PORT = int(os.getenv('SAMBA_MCP_PORT', '8040'))
+ADMIN_PORT = int(os.getenv('SAMBA_ADMIN_PORT', '8041'))
 ADMIN_PASSWORD = os.getenv('SAMBA_ADMIN_PASSWORD', '').strip()
 if ADMIN_PASSWORD in ('CHANGE_ME_ADMIN', 'changeme'):
     ADMIN_PASSWORD = ''

@@ -13,8 +13,8 @@
   <text x="130" y="172" fill="#0f172a" font-size="13" text-anchor="middle">Crush · AnythingMCP · Agent</text>
   <rect x="350" y="80" width="200" height="150" rx="14" fill="url(#g2)"/>
   <text x="450" y="125" fill="#0f172a" font-size="18" font-weight="700" text-anchor="middle">samba-mcp</text>
-  <text x="450" y="152" fill="#0f172a" font-size="13" text-anchor="middle">:8030 /mcp (Bearer)</text>
-  <text x="450" y="174" fill="#0f172a" font-size="13" text-anchor="middle">:8031 Admin-Seite</text>
+  <text x="450" y="152" fill="#0f172a" font-size="13" text-anchor="middle">:8040 /mcp (Bearer)</text>
+  <text x="450" y="174" fill="#0f172a" font-size="13" text-anchor="middle">:8041 Admin-Seite</text>
   <text x="450" y="196" fill="#0f172a" font-size="13" text-anchor="middle">Aliase (JSON-Volume)</text>
   <g fill="url(#g3)">
     <rect x="670" y="65" width="200" height="50" rx="12"/><rect x="670" y="130" width="200" height="50" rx="12"/><rect x="670" y="195" width="200" height="50" rx="12"/>
