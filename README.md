@@ -76,6 +76,34 @@ Pfade sind immer relativ zum Share-Root, Trenner `/`.
 
 > 💡 Voraussetzung: Das Docker-Netz `highfishNetwork` existiert (`docker network create highfishNetwork`) und der Host erreicht die Samba-Server auf Port 445.
 
+## 📦 Import / Export
+
+Im Admin-Dashboard (Karte **Import / Export**) oder per MCP-Tool:
+
+| Aktion | Dashboard | MCP-Tool | Admin-API |
+|---|---|---|---|
+| 📤 Export ohne Passwörter | „ohne Passwörter“ → ⬇️ | `samba_alias_export()` | `GET /api/export?passwords=0` |
+| 🔐 Export mit Passwörtern (Backup) | „mit Passwörtern“ → ⬇️ | `samba_alias_export(include_passwords=true)` | `GET /api/export?passwords=1` |
+| ➕ Import zusammenführen | Modus „Zusammenführen“ | `samba_alias_import(data, mode="merge")` | `POST /api/import?mode=merge` |
+| ♻️ Import ersetzen | Modus „Alle ersetzen“ | `samba_alias_import(data, mode="replace")` | `POST /api/import?mode=replace` |
+
+- **merge:** neue Aliase werden ergänzt, bestehende aktualisiert, alle anderen bleiben. Ein leeres Passwort in der Datei behält das gespeicherte.
+- **replace:** alle Aliase werden durch den Dateiinhalt ersetzt (Dashboard fragt nach).
+- Einträge ohne `server`/`share` oder mit ungültigem Namen werden übersprungen und gemeldet.
+- ⚠️ Exporte **mit** Passwörtern nie ins Repo legen.
+
+Format (akzeptiert wird auch nur das innere `aliases`-Objekt):
+
+```json
+{
+  "format": "hai.sambamcp/aliases",
+  "version": 1,
+  "aliases": {
+    "nas22": { "server": "192.168.178.22", "share": "highfishNAS22", "username": "", "password": "", "domain": "", "port": 445, "readonly": false }
+  }
+}
+```
+
 ## 🔌 MCP-Client anbinden
 
 ```json
@@ -113,6 +141,8 @@ Pfade sind immer relativ zum Share-Root, Trenner `/`.
 | Timeout | Firewall/Port 445, Server-IP aus dem Container erreichbar? |
 | `alias … is readonly` | Alias auf „Lesen + Schreiben“ stellen |
 | Admin-Seite 503 | `SAMBA_ADMIN_PASSWORD` fehlt |
+| Import meldet „übersprungen“ | `server` und `share` pro Eintrag prüfen, Alias-Name nur `A-Z a-z 0-9 _ -` |
+| Import-/Export-Karte fehlt | Stack in Portainer mit „Re-pull image“ neu deployen |
 
 `GET /health` auf Port 8040 und 8041 ist ohne Auth erreichbar (Docker-Healthcheck).
 
