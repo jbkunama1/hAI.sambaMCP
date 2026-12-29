@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" font-family="Segoe UI,Arial,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset=".6" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
+    <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+    <linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+    <linearGradient id="g3" x1="0" x2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#fb923c"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e2e8f0"/></marker>
+  </defs>
+  <rect width="900" height="300" rx="20" fill="url(#bg)"/>
+  <text x="450" y="40" fill="#fff" font-size="24" font-weight="700" text-anchor="middle">hAI.sambaMCP</text>
+  <rect x="30" y="100" width="200" height="110" rx="14" fill="url(#g1)"/>
+  <text x="130" y="145" fill="#0f172a" font-size="18" font-weight="700" text-anchor="middle">MCP-Client</text>
+  <text x="130" y="172" fill="#0f172a" font-size="13" text-anchor="middle">Crush · AnythingMCP · Agent</text>
+  <rect x="350" y="80" width="200" height="150" rx="14" fill="url(#g2)"/>
+  <text x="450" y="125" fill="#0f172a" font-size="18" font-weight="700" text-anchor="middle">samba-mcp</text>
+  <text x="450" y="152" fill="#0f172a" font-size="13" text-anchor="middle">:8030 /mcp (Bearer)</text>
+  <text x="450" y="174" fill="#0f172a" font-size="13" text-anchor="middle">:8031 Admin-Seite</text>
+  <text x="450" y="196" fill="#0f172a" font-size="13" text-anchor="middle">Aliase (JSON-Volume)</text>
+  <g fill="url(#g3)">
+    <rect x="670" y="65" width="200" height="50" rx="12"/><rect x="670" y="130" width="200" height="50" rx="12"/><rect x="670" y="195" width="200" height="50" rx="12"/>
+  </g>
+  <g fill="#0f172a" font-size="14" font-weight="600" text-anchor="middle">
+    <text x="770" y="95">\\nas\daten</text><text x="770" y="160">\\fileserver\schule</text><text x="770" y="225">\\backup\archiv</text>
+  </g>
+  <g stroke="#e2e8f0" stroke-width="2.5" marker-end="url(#a)" fill="none">
+    <path d="M230 155H345"/><path d="M550 140L665 90"/><path d="M550 155H665"/><path d="M550 170L665 220"/>
+  </g>
+  <text x="288" y="145" fill="#e2e8f0" font-size="12" text-anchor="middle">HTTP</text>
+  <text x="610" y="275" fill="#e2e8f0" font-size="12" text-anchor="middle">SMB2/3 · Port 445</text>
+</svg>

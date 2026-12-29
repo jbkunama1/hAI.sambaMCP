@@ -1,0 +1,33 @@
+name: Smoke test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Start server and probe endpoints
+        env:
+          SAMBA_MCP_API_KEY: ci-test-key
+          SAMBA_ADMIN_PASSWORD: ci-admin
+          SAMBA_ALIASES_FILE: /tmp/aliases.json
+        run: |
+          python server.py & sleep 5
+          curl -fsS localhost:8030/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8030/mcp)" = 401
+          curl -fsS -c c.txt -X POST localhost:8031/login -d '{"password":"ci-admin"}'
+          curl -fsS -b c.txt -X PUT localhost:8031/api/aliases/nas -d '{"server":"127.0.0.1","share":"x"}'
+          curl -fsS -b c.txt localhost:8031/api/aliases | grep -q '"nas"'
+          curl -fsS -X POST localhost:8030/mcp \
+            -H 'Authorization: Bearer ci-test-key' -H 'Content-Type: application/json' \
+            -H 'Accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' | grep -q samba-mcp
