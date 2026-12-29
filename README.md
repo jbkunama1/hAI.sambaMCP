@@ -28,6 +28,7 @@ Ein MCP-Server nach dem Muster von **hAI.PortainerMCP**: Du legst für jede Samb
 - 🔐 **Bearer-Key** schützt `/mcp` – ohne Key startet der Server gar nicht
 - 🗂️ **Bis zu 30 Aliase**, gespeichert in `data/samba_aliases.json` (chmod 600, Volume)
 - 🖥️ **Admin-Webseite** (Glas-Design) zum Anlegen, Bearbeiten, Testen und Löschen
+- 📦 **Import / Export** im Dashboard: JSON-Download mit oder ohne Passwörter, Import als Zusammenführen oder Ersetzen
 - 👁️ **Read-only-Aliase** – Schreib-Tools werden dann abgelehnt
 - 🛡️ Pfadschutz (`..` verboten), Löschschutz für das Share-Root, Lese-Limit
 - 🐳 **GitHub Actions → GHCR → Portainer**, Netzwerk `highfishNetwork`
@@ -40,6 +41,8 @@ Ein MCP-Server nach dem Muster von **hAI.PortainerMCP**: Du legst für jede Samb
 | ➕ `samba_alias_add` | Alias anlegen (server, share, username, password, domain, port, readonly) |
 | ✏️ `samba_alias_update` | Alias ändern (leere Felder bleiben) |
 | 🗑️ `samba_alias_remove` | Alias löschen |
+| 📤 `samba_alias_export` | Aliase als JSON exportieren (Passwörter optional) |
+| 📥 `samba_alias_import` | Aliase aus JSON importieren (`merge` oder `replace`) |
 | 🩺 `samba_test` | Verbindung + Login prüfen, Latenz |
 | 📁 `samba_list` | Verzeichnis auflisten (optional Glob-Filter) |
 | 🌳 `samba_tree` | Rekursive Übersicht bis `max_depth` |

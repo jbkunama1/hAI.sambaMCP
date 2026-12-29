@@ -31,3 +31,7 @@ jobs:
             -H 'Authorization: Bearer ci-test-key' -H 'Content-Type: application/json' \
             -H 'Accept: application/json, text/event-stream' \
             -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' | grep -q samba-mcp
+          curl -fsS -b c.txt -X POST 'localhost:8041/api/import?mode=merge' -d '{"aliases":{"imp1":{"server":"10.0.0.1","share":"s","password":"geheim"}}}' | grep -q '"imp1"'
+          curl -fsS -b c.txt 'localhost:8041/api/export?passwords=0' | tee exp.json | grep -q '"imp1"'
+          ! grep -q geheim exp.json
+          curl -fsS -b c.txt 'localhost:8041/api/export?passwords=1' | grep -q geheim

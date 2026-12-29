@@ -233,6 +233,66 @@ def samba_alias_remove(alias: str) -> dict:
         _registered.pop(alias, None)
     return {'ok': True}
 
+
+def export_aliases(include_passwords: bool) -> dict:
+    out = {}
+    for name, a in sorted(read_aliases().items()):
+        e = dict(a)
+        if not include_passwords:
+            e.pop('password', None)
+        out[name] = e
+    return {'format': 'hai.sambamcp/aliases', 'version': 1,
+            'exported': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+            'with_passwords': include_passwords, 'aliases': out}
+
+
+def import_aliases(data, mode: str = 'merge') -> dict:
+    '''mode=merge: add/update, keep others (empty password keeps the existing one). mode=replace: replace all.'''
+    if mode not in ('merge', 'replace'):
+        raise ValueError('mode must be merge or replace')
+    if isinstance(data, str):
+        data = json.loads(data)
+    src = data.get('aliases', data) if isinstance(data, dict) else None
+    if not isinstance(src, dict):
+        raise ValueError('expected {"aliases": {name: {...}}} or {name: {...}}')
+    with _lock:
+        old = read_aliases()
+        current = {} if mode == 'replace' else dict(old)
+        added, updated, skipped = [], [], []
+        for name, e in src.items():
+            if not isinstance(e, dict) or not NAME_RE.match(str(name)) or not e.get('server') or not e.get('share'):
+                skipped.append(str(name))
+                continue
+            entry = {
+                'server': str(e['server']).strip().strip('\\/'), 'share': str(e['share']).strip().strip('\\/'),
+                'username': str(e.get('username') or ''), 'password': str(e.get('password') or ''),
+                'domain': str(e.get('domain') or ''), 'port': int(e.get('port') or 445),
+                'readonly': bool(e.get('readonly')),
+            }
+            if not entry['password'] and old.get(name, {}).get('password'):
+                entry['password'] = old[name]['password']
+            (updated if name in current else added).append(name)
+            current[name] = entry
+        if len(current) > MAX_ALIASES:
+            raise ValueError(f'import would exceed {MAX_ALIASES} aliases')
+        write_aliases(current)
+        _registered.clear()
+    return {'ok': True, 'mode': mode, 'added': added, 'updated': updated, 'skipped': skipped, 'total': len(current)}
+
+
+@mcp.tool()
+@_safe
+def samba_alias_export(include_passwords: bool = False) -> dict:
+    '''Export all aliases as JSON (passwords only with include_passwords=true).'''
+    return {'ok': True, **export_aliases(include_passwords)}
+
+
+@mcp.tool()
+@_safe
+def samba_alias_import(data: str, mode: str = 'merge') -> dict:
+    '''Import aliases from JSON text (export format). mode=merge or replace.'''
+    return import_aliases(data, mode)
+
 # ---------------------------------------------------------------- file tools
 
 @mcp.tool()
@@ -466,6 +526,7 @@ function render(d){
  var rows=d.aliases.map(function(a){return '<tr><td><b>'+esc(a.alias)+'</b></td><td>\\\\'+esc(a.server)+'\\'+esc(a.share)+'</td><td>'+esc(a.domain?a.domain+'\\':'')+esc(a.username)+'</td><td>'+(a.has_password?'&#128274;':'-')+'</td><td>'+(a.readonly?'&#128065; RO':'&#9999;&#65039; RW')+'</td><td><button class=sec onclick="edit(\''+esc(a.alias)+'\')">Bearbeiten</button> <button class=sec onclick="test(\''+esc(a.alias)+'\')">Test</button> <button class=del onclick="del(\''+esc(a.alias)+'\')">L&ouml;schen</button></td></tr>'}).join('');
  window._a=d.aliases;
  app.innerHTML='<div class=card><h1>&#128193; hAI.sambaMCP</h1><p class=sub>Samba-Freigaben als Aliase verwalten</p><table><tr><th>Alias</th><th>Freigabe</th><th>Benutzer</th><th>PW</th><th>Modus</th><th></th></tr>'+(rows||'<tr><td colspan=6>Noch keine Aliase.</td></tr>')+'</table><p id=msg></p></div>'+
+ '<div class=card><h2>&#128230; Import / Export</h2><div class=grid><div><label>Export</label><select id=e_pw><option value=0>ohne Passw&ouml;rter</option><option value=1>mit Passw&ouml;rtern</option></select><p><button type=button onclick=exp()>&#11015;&#65039; JSON herunterladen</button></p></div><div><label>Import (JSON-Datei)</label><input type=file id=i_file accept=".json,application/json"><label>Modus</label><select id=i_mode><option value=merge>Zusammenf&uuml;hren</option><option value=replace>Alle ersetzen</option></select><p><button type=button onclick=imp()>&#11014;&#65039; Importieren</button></p></div></div></div>'+
  '<form class=card id=f><h2 id=ft>Neuer Alias</h2><div class=grid>'+
  ['alias','server','share','username','domain','port'].map(function(k){return '<div><label>'+k+'</label><input id=i_'+k+(k==='port'?' value=445':'')+'></div>'}).join('')+
  '<div><label>password (leer = unver&auml;ndert)</label><input type=password id=i_password></div><div><label>modus</label><select id=i_readonly><option value=false>Lesen + Schreiben</option><option value=true>Nur lesen</option></select></div></div><p><button>Speichern</button></p></form>';
@@ -477,6 +538,9 @@ function save(ev){ev.preventDefault();var b={};['server','share','username','dom
  fetch('/api/aliases/'+encodeURIComponent(document.getElementById('i_alias').value),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(r.ok)load();else msg(j.error,false)})})}
 function del(n){if(confirm('Alias '+n+' l\u00f6schen?'))fetch('/api/aliases/'+encodeURIComponent(n),{method:'DELETE'}).then(load)}
 function test(n){msg('Teste '+n+' ...',true);fetch('/api/test/'+encodeURIComponent(n),{method:'POST'}).then(function(r){return r.json()}).then(function(j){msg(j.ok?('OK: '+j.entries_in_root+' Eintr\u00e4ge, '+j.latency_ms+' ms'):j.error,j.ok)})}
+function exp(){var w=document.getElementById('e_pw').value;fetch('/api/export?passwords='+w).then(function(r){return r.blob()}).then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='samba_aliases_'+new Date().toISOString().slice(0,10)+(w==='1'?'_mit_pw':'')+'.json';a.click()})}
+function imp(){var f=document.getElementById('i_file').files[0];if(!f)return msg('Bitte eine JSON-Datei w\u00e4hlen.',false);var m=document.getElementById('i_mode').value;if(m==='replace'&&!confirm('Alle bestehenden Aliase ersetzen?'))return;
+ f.text().then(function(t){return fetch('/api/import?mode='+m,{method:'POST',headers:{'Content-Type':'application/json'},body:t})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)return msg(j.error,false);load();setTimeout(function(){msg('Import: '+j.added.length+' neu, '+j.updated.length+' aktualisiert, '+j.skipped.length+' \u00fcbersprungen',true)},300)})}
 function login(){app.innerHTML='<form class=card><h1>&#128272; Admin-Zugang</h1><label>Passwort</label><input type=password id=pw autofocus><p><button>Anmelden</button></p><p class=err id=le></p></form>';
  app.querySelector('form').onsubmit=function(ev){ev.preventDefault();fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})}).then(function(r){if(r.ok)load();else document.getElementById('le').textContent=r.status===429?'Zu viele Versuche.':'Falsches Passwort.'})}}
 load();
@@ -528,6 +592,13 @@ class AdminHandler(BaseHTTPRequestHandler):
             return self._send(503, b'admin disabled (SAMBA_ADMIN_PASSWORD not set)', 'text/plain')
         if self.path in ('/', '/index.html'):
             return self._send(200, ADMIN_HTML.encode(), 'text/html; charset=utf-8')
+        if self.path.split('?')[0] == '/api/export':
+            if not self._authed():
+                return self._json(401, {'error': 'unauthorized'})
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            body = json.dumps(export_aliases(q.get('passwords', ['0'])[0] == '1'), indent=2, ensure_ascii=False).encode()
+            return self._send(200, body, 'application/json; charset=utf-8',
+                              {'Content-Disposition': 'attachment; filename="samba_aliases.json"'})
         if self.path == '/api/aliases':
             if not self._authed():
                 return self._json(401, {'error': 'unauthorized'})
@@ -553,6 +624,14 @@ class AdminHandler(BaseHTTPRequestHandler):
             _failed_logins.pop(ip, None)
             cookie = f'smbadmin={_make_token()}; HttpOnly; SameSite=Strict; Path=/; Max-Age={SESSION_TTL}'
             return self._json(200, {'ok': True}, {'Set-Cookie': cookie})
+        if p == ['api', 'import']:
+            if not self._authed():
+                return self._json(401, {'error': 'unauthorized'})
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            try:
+                return self._json(200, import_aliases(self._body(), q.get('mode', ['merge'])[0]))
+            except Exception as e:  # noqa: BLE001
+                return self._json(400, {'ok': False, 'error': str(e)})
         if len(p) == 3 and p[:2] == ['api', 'test']:
             if not self._authed():
                 return self._json(401, {'error': 'unauthorized'})
